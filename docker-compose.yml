@@ -1,0 +1,17 @@
+# One command: docker compose up --build  →  http://localhost:4000
+services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    volumes: [mongo-data:/data/db]
+  app:
+    build: { context: ., dockerfile: server/Dockerfile }
+    depends_on: [mongo]
+    ports: ["4000:4000"]
+    environment:
+      MONGODB_URI: mongodb://mongo:27017/roadmind
+      JWT_SECRET: ${JWT_SECRET:-dev-only-change-me-please-0123456789}
+      CLIENT_ORIGIN: http://localhost:4000
+      DEMO_MODE: "true"
+volumes:
+  mongo-data:

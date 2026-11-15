@@ -1,0 +1,19 @@
+# Render Blueprint for the API + Socket.IO server (single instance: in-memory vehicle state is per process).
+# NOT deployed from this repository's build session — see README "Deployment".
+services:
+  - type: web
+    name: roadmind-api
+    runtime: node
+    plan: starter
+    rootDir: .
+    buildCommand: npm --prefix server ci --omit=dev
+    startCommand: node server/src/index.js
+    healthCheckPath: /api/health
+    envVars:
+      - { key: NODE_ENV, value: production }
+      - { key: MONGODB_URI, sync: false }      # MongoDB Atlas connection string
+      - { key: JWT_SECRET, generateValue: true }
+      - { key: CLIENT_ORIGIN, sync: false }     # your Vercel URL
+      - { key: SERVE_CLIENT, value: "false" }
+      - { key: DEMO_MODE, value: "true" }
+      - { key: INGEST_API_KEYS, sync: false }

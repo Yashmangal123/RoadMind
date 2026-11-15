@@ -1,0 +1,15 @@
+{
+  "name": "roadmind",
+  "version": "1.0.0",
+  "private": true,
+  "description": "RoadMind + RescueGrid — collective road intelligence and emergency response (MERN + Socket.IO)",
+  "scripts": {
+    "install:all": "npm --prefix server install && npm --prefix client install",
+    "dev": "npx concurrently -n api,web -c cyan,magenta \"npm --prefix server run dev\" \"npm --prefix client run dev\"",
+    "build": "npm --prefix client run build",
+    "start": "npm --prefix server start",
+    "test": "npm --prefix server test && npm --prefix client test",
+    "smoke": "node simulator/smoke.js",
+    "benchmark": "node simulator/benchmark.js"
+  }
+}

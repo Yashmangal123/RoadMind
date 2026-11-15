@@ -8,6 +8,7 @@ The system combines real-time vehicle tracking, hazard detection, predictive roa
 
 > **Note:** This is a simulation-based project. The city, vehicles, traffic conditions, emergency dispatch and traffic-signal operations are simulated. The system does not control real vehicles or traffic signals.
 
+WEBSITE LINK - https://roadmind-fq41.onrender.com
 ---
 
 ## 1. Project Overview

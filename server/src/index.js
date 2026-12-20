@@ -38,7 +38,10 @@ async function main() {
   await new Promise((res) => server.listen(config.port, res));
   log.info(`RoadMind listening on :${config.port}  (sim: ${ctx.sim.vehicles.size} vehicles, city "${ctx.city.name}", ${ctx.city.edges.length} road segments)`);
 
+  let stopping = false;
   const shutdown = async (sig) => {
+    if (stopping) return; // a second Ctrl+C / SIGTERM must not run the drain twice
+    stopping = true;
     log.info(`${sig} received — shutting down`);
     try { ctx.sim.stop(); ctx.pipeline.stop(); ctx.hazards.stop(); ctx.dispatch.stop(); ctx.warnings.stop(); ctx.broadcaster.stop(); await ctx.persister.drain(); await ctx.hazards.flush(); await ctx.broadcaster.persistVehicles(); ctx.io.close(); await mongoose.disconnect(); } catch (e) { log.error(e); }
     process.exit(0);

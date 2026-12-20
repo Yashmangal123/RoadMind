@@ -4,3 +4,9 @@ dist/
 *.log
 coverage/
 docs/performance-report.raw.json
+
+# OS / editor
+.DS_Store
+*.swp
+.idea/
+.vscode/

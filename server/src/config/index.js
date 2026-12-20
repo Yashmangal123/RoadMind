@@ -22,7 +22,8 @@ if (env === 'production' && !process.env.JWT_SECRET) {
 function parseKeys(s) {
   const out = {};
   (s || '').split(',').map((x) => x.trim()).filter(Boolean).forEach((pair) => {
-    const [id, key] = pair.split(':');
+    const i = pair.indexOf(':'); // split on the FIRST colon only, so keys may contain ':'
+    const id = i > 0 ? pair.slice(0, i).trim() : ''; const key = i > 0 ? pair.slice(i + 1).trim() : '';
     if (id && key) out[id] = key;
   });
   return out;
@@ -44,7 +45,9 @@ const config = {
 
   /* ---------------- Telemetry ingestion pipeline ---------------- */
   ingest: {
-    apiKeys: parseKeys(process.env.INGEST_API_KEYS || 'external-gw:dev-ingest-key'),
+    // The well-known dev key is only a fallback outside production; in production no external
+    // source can ingest until INGEST_API_KEYS is set explicitly.
+    apiKeys: parseKeys(process.env.INGEST_API_KEYS ?? (env === 'production' ? '' : 'external-gw:dev-ingest-key')),
     maxQueue: num(process.env.INGEST_MAX_QUEUE, 20000), // bounded normal-priority queue
     criticalCap: num(process.env.INGEST_CRITICAL_CAP, 5000), // critical events have their own (larger-effective) lane
     highWatermark: 0.7, // >70% full  => DEGRADED (history sampling + producer throttling signal)
@@ -142,4 +145,5 @@ const config = {
   },
 };
 
+config.parseKeys = parseKeys;
 module.exports = config;

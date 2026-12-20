@@ -236,7 +236,7 @@ button.ev:hover { background: var(--bg2); } .ev .tm { font: 12px var(--mono); co
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
 
-/* ---------- Ask AI assistant ---------- */
+/* ---------- Ask RoadMind assistant ---------- */
 .asst { display: flex; flex-direction: column; min-height: 100%; }
 .asst-log { flex: 1; padding: 16px; display: grid; gap: 12px; align-content: start; }
 .bub { display: flex; gap: 8px; max-width: 92%; font-size: 13px; } .bub.me { justify-self: end; background: var(--primary); color: #fff; padding: 8px 14px; border-radius: 16px 16px 4px 16px; }

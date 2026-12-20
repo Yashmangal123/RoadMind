@@ -63,3 +63,15 @@ test('degraded level engages at 70% queue pressure', () => {
   pipeline.submit(Array.from({ length: 75 }, () => ev()));
   assert.strictEqual(pipeline.level, 'DEGRADED');
 });
+test('critical lane: FIFO, served before routine telemetry, and drains a large backlog fully', () => {
+  const { pipeline, persisted } = lite({ ingest: { batchSize: 100000 } }); const now = Date.now();
+  pipeline.submit([ev({ vehicleId: 'R', timestamp: now - 10 })]);
+  const crit = []; for (let i = 0; i < 6000; i++) crit.push(ev({ vehicleId: `C${i % 50}`, eventType: 'IMPACT', timestamp: now, sequenceNumber: i }));
+  assert.strictEqual(pipeline.submit(crit).accepted, 6000);
+  assert.strictEqual(pipeline.criticalLength, 6000); assert.strictEqual(pipeline.queueLength, 6001);
+  drain(pipeline);
+  assert.strictEqual(pipeline.queueLength, 0); assert.strictEqual(pipeline.criticalLength, 0);
+  assert.strictEqual(persisted.length, 6001);
+  assert.ok(persisted.slice(0, 6000).every((p) => p.critical), 'every critical event is processed before the routine one');
+  assert.deepStrictEqual(persisted.slice(0, 5).map((p) => p.doc.seq), [0, 1, 2, 3, 4], 'critical events keep arrival order');
+});

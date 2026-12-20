@@ -81,7 +81,7 @@ export default function MapPage({ mode }) {
   else if (sel?.type === 'emergency') details = em ? { kind: 'Incident', title: `${em.category.replace('_', ' ')} · ${em.edgeName}`, body: <EmergencyCase em={em} city={city} mode={mode} size="compact" cs={cs} active={active} routes={routes} corridors={corridors} canDispatch={canDispatch} /> } : { kind: 'Incident', title: 'Loading incident…', body: <div className="empty">Loading…</div> };
 
   const tabs = mode === 'dispatch' ? [['incidents', 'Incidents']] : [['activity', 'Activity'], ['hazards', `Hazards${hazards.length ? ` · ${hazards.filter((h) => !['RESOLVED', 'EXPIRED'].includes(h.state)).length}` : ''}`]];
-  tabs.push(['assistant', 'Ask AI']);
+  tabs.push(['assistant', 'Ask RoadMind']); // rule-based intent matcher over live data, not an LLM — so not labelled "AI"
   if (details) tabs.push(['details', 'Details']);
 
   return (

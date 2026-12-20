@@ -1,5 +1,5 @@
 # Render Blueprint for the API + Socket.IO server (single instance: in-memory vehicle state is per process).
-# NOT deployed from this repository's build session — see README "Deployment".
+# Live demo: https://roadmind-fq41.onrender.com — see README "Deployment".
 services:
   - type: web
     name: roadmind-api

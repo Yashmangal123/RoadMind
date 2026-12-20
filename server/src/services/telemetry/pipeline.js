@@ -32,17 +32,18 @@ class TokenBucket {
 class Pipeline {
   constructor({ config, registry, metrics, persister, hooks = {} }) {
     this.cfg = config.ingest; this.registry = registry; this.metrics = metrics; this.persister = persister; this.hooks = hooks;
-    this.normal = []; this.critical = []; this.head = 0;
+    this.normal = []; this.critical = []; this.head = 0; this.cHead = 0; // array + head index = O(1) dequeue (Array.shift is O(n))
     this.seen = new Map(); this.buckets = new Map();
     this.timer = null; this.running = false; this.level = 'NORMAL'; this.degradedCounter = 0;
     this._pruneTimer = null;
     metrics.gauge('queueLength', () => this.queueLength);
-    metrics.gauge('criticalQueueLength', () => this.critical.length);
+    metrics.gauge('criticalQueueLength', () => this.criticalLength);
     metrics.gauge('persistBuffer', () => this.persister.size);
     metrics.gauge('dedupeCacheSize', () => this.seen.size);
     metrics.gauge('queueCapacity', () => this.cfg.maxQueue);
   }
-  get queueLength() { return this.normal.length - this.head + this.critical.length; }
+  get criticalLength() { return this.critical.length - this.cHead; }
+  get queueLength() { return this.normal.length - this.head + this.criticalLength; }
 
   start() {
     if (this.running) return; this.running = true;
@@ -98,7 +99,7 @@ class Pipeline {
       if (this.seen.has(key)) { rej('duplicate', 'rejectedDuplicate'); continue; }
       // admission control
       if (ev.critical) {
-        if (this.critical.length >= this.cfg.criticalCap * 2) { rej('critical_overflow', 'rejectedShed'); continue; }
+        if (this.criticalLength >= this.cfg.criticalCap * 2) { rej('critical_overflow', 'rejectedShed'); continue; }
         this.critical.push({ ev, t: performance.now() });
       } else {
         if (this.normal.length - this.head >= this.cfg.maxQueue) { rej('queue_full', 'rejectedShed'); continue; }
@@ -117,7 +118,7 @@ class Pipeline {
   flush() {
     const budgetMs = 25; const t0 = performance.now(); let n = 0; const max = this.cfg.batchSize;
     const take = () => {
-      if (this.critical.length) return this.critical.shift();
+      if (this.cHead < this.critical.length) return this.critical[this.cHead++];
       if (this.head < this.normal.length) return this.normal[this.head++];
       return null;
     };
@@ -128,6 +129,8 @@ class Pipeline {
     }
     if (this.head > 4096 && this.head * 2 > this.normal.length) { this.normal = this.normal.slice(this.head); this.head = 0; }
     if (this.head >= this.normal.length) { this.normal.length = 0; this.head = 0; }
+    if (this.cHead > 1024 && this.cHead * 2 > this.critical.length) { this.critical = this.critical.slice(this.cHead); this.cHead = 0; }
+    if (this.cHead >= this.critical.length) { this.critical.length = 0; this.cHead = 0; }
     this.setPressure();
     if (n && this.hooks.onBatchDone) this.hooks.onBatchDone(n);
     return this.queueLength > 0;

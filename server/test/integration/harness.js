@@ -3,7 +3,7 @@
  * Boots the REAL application (Express + Socket.IO + services + MongoDB) on an ephemeral port.
  * Needs a MongoDB-compatible database: set TEST_MONGO_URI (default mongodb://127.0.0.1:27017) — a throw-away
  * database named roadmind_test_<suite> is created and dropped. If no database is reachable the suite is SKIPPED
- * with a clear message instead of failing.
+ * with a clear message instead of failing (unless REQUIRE_TEST_DB=1, as in CI).
  */
 const base = process.env.TEST_MONGO_URI || 'mongodb://127.0.0.1:27017';
 const suite = (process.argv[1] || 'suite').replace(/.*[\\/]/, '').replace(/\W+/g, '_');
@@ -25,7 +25,11 @@ const { createSocketServer } = require('../../src/sockets');
 const { Broadcaster } = require('../../src/sockets/broadcaster');
 
 async function boot() {
-  try { await mongoose.connect(config.mongoUri, { serverSelectionTimeoutMS: 3000 }); } catch (e) { return null; }
+  try { await mongoose.connect(config.mongoUri, { serverSelectionTimeoutMS: 3000 }); } catch (e) {
+    // CI sets REQUIRE_TEST_DB=1 so a missing database FAILS the run instead of silently skipping 33 tests.
+    if (process.env.REQUIRE_TEST_DB === '1') throw new Error(`REQUIRE_TEST_DB=1 but no MongoDB at ${config.mongoUri}: ${e.message}`);
+    return null;
+  }
   await mongoose.connection.dropDatabase();
   await ensureIndexes({ warn() {} }); await seedUsers();
   const ctx = createContext(config); const app = createApp(ctx); const server = http.createServer(app);

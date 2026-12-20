@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { Suspense, lazy, useEffect } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { useAuth } from './lib/auth.jsx';
 import { ui } from './lib/ui.js';
@@ -10,14 +10,17 @@ import MapPage from './components/MapPage.jsx';
 import CommandPalette from './components/CommandPalette.jsx';
 import DemoConductor from './components/DemoConductor.jsx';
 import Login from './pages/Login.jsx';
-import Intelligence from './pages/Intelligence.jsx';
-import Vehicles from './pages/Vehicles.jsx';
-import Analytics from './pages/Analytics.jsx';
-import SimLab from './pages/SimLab.jsx';
-import Performance from './pages/Performance.jsx';
-import UsersAdmin from './pages/UsersAdmin.jsx';
-import Hud from './pages/Hud.jsx';
-import HistoryExplorer from './pages/HistoryExplorer.jsx';
+
+// Secondary pages are code-split: the login screen and live map load first, and the chart-heavy
+// pages (Recharts) are fetched only when a user opens them.
+const Intelligence = lazy(() => import('./pages/Intelligence.jsx'));
+const Vehicles = lazy(() => import('./pages/Vehicles.jsx'));
+const Analytics = lazy(() => import('./pages/Analytics.jsx'));
+const SimLab = lazy(() => import('./pages/SimLab.jsx'));
+const Performance = lazy(() => import('./pages/Performance.jsx'));
+const UsersAdmin = lazy(() => import('./pages/UsersAdmin.jsx'));
+const Hud = lazy(() => import('./pages/Hud.jsx'));
+const HistoryExplorer = lazy(() => import('./pages/HistoryExplorer.jsx'));
 
 export { homeFor };
 
@@ -59,10 +62,12 @@ function Shell() {
         <Topbar meta={meta} />
         <main className="main" id="main">
           {onMap ? <Guard path={pathname}><MapPage mode={mode.id} /></Guard> : (
-            <Routes>
-              {Object.entries(PAGES).map(([to, Page]) => <Route key={to} path={to} element={<Guard path={to}><Page /></Guard>} />)}
-              <Route path="*" element={<Navigate to={homeFor(user.role)} replace />} />
-            </Routes>
+            <Suspense fallback={<div className="muted" style={{ padding: 24 }}>Loading…</div>}>
+              <Routes>
+                {Object.entries(PAGES).map(([to, Page]) => <Route key={to} path={to} element={<Guard path={to}><Page /></Guard>} />)}
+                <Route path="*" element={<Navigate to={homeFor(user.role)} replace />} />
+              </Routes>
+            </Suspense>
           )}
         </main>
       </div>

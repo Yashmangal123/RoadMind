@@ -134,8 +134,11 @@ class Router {
       seen.set(key, alt); out.push(alt);
     }
     out.sort((a, b) => a.cost - b.cost);
-    const chosen = out.find((r) => r.profiles.includes('aware')) || out[0];
-    chosen.chosen = true;
+    // Only an OPEN route may be chosen. The static profiles ignore closures, so when no
+    // hazard-aware route exists their paths may cross a closed road: keep them as
+    // (explained) alternatives, but never dispatch along them.
+    const chosen = out.find((r) => r.profiles.includes('aware')) || out.find((r) => !r.closed) || null;
+    if (chosen) chosen.chosen = true;
     return { chosen, alternatives: out };
   }
 
@@ -149,6 +152,7 @@ class Router {
   /** Human-readable reason why alt route X was (not) chosen, used by "Why this decision?". */
   explainChoice(cmp) {
     const { chosen, alternatives } = cmp; const lines = [];
+    if (!chosen) return ['No open route exists to the destination under current closures.'];
     const shortest = alternatives.find((a) => a.profiles.includes('shortest'));
     if (shortest && shortest !== chosen) {
       const saved = shortest.cost - chosen.cost;

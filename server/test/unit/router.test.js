@@ -36,3 +36,10 @@ test('compare() returns the four profiles, de-duplicating identical routes', () 
 test('routing is deterministic', () => {
   const a = lite().router.route('N-0-0', 'N-12-12'); const b = lite().router.route('N-0-0', 'N-12-12'); assert.deepStrictEqual(a.nodes, b.nodes);
 });
+test('when every bridge is closed, compare() never picks a route over a closed road', () => {
+  const k = lite(); for (const b of k.city.bridges) k.edgeState.setClosed(b.id, true);
+  const cmp = k.router.compare(west(k), east(k));
+  assert.strictEqual(cmp.chosen, null, 'no open route => nothing chosen (was: a closed static route, or a TypeError)');
+  assert.ok(cmp.alternatives.every((a) => a.closed && !a.chosen), 'static alternatives are kept but flagged closed');
+  assert.match(k.router.explainChoice(cmp)[0], /No open route/);
+});

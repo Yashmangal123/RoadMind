@@ -2,7 +2,7 @@
 
 **Setup:** server + client running, log in as `admin@roadmind.dev / Admin@123`. Everything shown is a **simulation** — no real dispatch, no real signal control, and the city is synthetic (a river city with three bridges).
 
-1. **Command Center (30 s).** Sidebar on the left, five stat cards on top, the live map, and one right-hand panel (Activity · Hazards · Ask AI · Details). Vehicles move and roads glow by heuristic risk. Try **Ask AI** ("City summary", "Top hazards") and press **Ctrl/⌘ K** to jump to anything. Point out: compact rows, only changed vehicles are sent, per-zone rooms.
+1. **Command Center (30 s).** Sidebar on the left, five stat cards on top, the live map, and one right-hand panel (Activity · Hazards · Ask RoadMind · Details). Vehicles move and roads glow by heuristic risk. Try **Ask RoadMind** (a rule-based assistant over live data, not an LLM) ("City summary", "Top hazards") and press **Ctrl/⌘ K** to jump to anything. Point out: compact rows, only changed vehicles are sent, per-zone rooms.
 2. **Let the Demo Conductor drive** (bottom-right button, ADMIN). It runs the flagship scenario **"From Road Hazard to Emergency Response"** step by step, auto-advancing when the system state actually changes:
    1. Vehicles hit a pothole/rough patch on **Central Bridge** → individual observations.
    2. Hazard goes DETECTED → UNDER_VERIFICATION → **CORROBORATED** as more vehicles agree (confidence from the noisy-OR formula; see Intelligence page for the breakdown).
